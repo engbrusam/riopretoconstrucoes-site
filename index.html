@@ -21,6 +21,7 @@
             align-items: center;
             color: #ffffff;
             position: relative;
+            overflow-x: hidden;
         }
 
         body::before {
@@ -169,6 +170,179 @@
             text-align: center;
         }
 
+        /* Barra lateral retrátil */
+        .side-menu {
+            --menu-collapsed-width: 68px;
+            --menu-expanded-width: 258px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 2000;
+            width: var(--menu-collapsed-width);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: rgba(18, 37, 25, 0.96);
+            border-right: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 8px 0 28px rgba(0, 0, 0, 0.28);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: width 0.28s ease;
+            overflow: hidden;
+        }
+
+        .side-menu.is-open {
+            width: var(--menu-expanded-width);
+        }
+
+        .side-menu__header {
+            height: 68px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            flex-shrink: 0;
+        }
+
+        .side-menu__toggle,
+        .side-menu__link {
+            border: 0;
+            color: #ffffff;
+            background: transparent;
+            text-decoration: none;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .side-menu__toggle {
+            width: 68px;
+            height: 68px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            transition: background 0.2s ease;
+        }
+
+        .side-menu__toggle:hover,
+        .side-menu__toggle:focus-visible {
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+        }
+
+        .side-menu__brand {
+            min-width: 0;
+            opacity: 0;
+            transform: translateX(-8px);
+            white-space: nowrap;
+            transition: opacity 0.18s ease, transform 0.25s ease;
+            pointer-events: none;
+        }
+
+        .side-menu.is-open .side-menu__brand {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .side-menu__brand strong {
+            display: block;
+            font-size: 14px;
+            line-height: 1.2;
+            letter-spacing: 0.2px;
+        }
+
+        .side-menu__brand span {
+            display: block;
+            margin-top: 3px;
+            color: #b8d4b8;
+            font-size: 11px;
+        }
+
+        .side-menu__nav {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            padding: 10px 0;
+        }
+
+        .side-menu__link {
+            position: relative;
+            width: 100%;
+            min-height: 54px;
+            display: flex;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.88);
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .side-menu__link:hover,
+        .side-menu__link:focus-visible,
+        .side-menu__link.is-active {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+        }
+
+        .side-menu__link.is-active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 9px;
+            bottom: 9px;
+            width: 3px;
+            border-radius: 0 4px 4px 0;
+            background: #ffffff;
+        }
+
+        .side-menu__icon {
+            width: 68px;
+            height: 54px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .side-menu__icon svg,
+        .side-menu__toggle svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .side-menu__label {
+            min-width: 0;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateX(-8px);
+            white-space: nowrap;
+            font-size: 14px;
+            font-weight: 600;
+            transition: opacity 0.18s ease, transform 0.25s ease;
+            pointer-events: none;
+        }
+
+        .side-menu.is-open .side-menu__label {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .side-menu__backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1900;
+            background: rgba(0, 0, 0, 0.24);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        .side-menu__backdrop.is-visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
         /* Botão WhatsApp flutuante */
         .whatsapp-float {
             position: fixed;
@@ -224,7 +398,7 @@
                 margin: 20px;
                 padding: 30px 20px;
             }
-            
+
             .logo {
                 width: 480px;
                 height: 240px;
@@ -241,7 +415,7 @@
             .subtitle {
                 font-size: 12px;
             }
-            
+
             .maintenance-text {
                 font-size: 20px;
             }
@@ -255,15 +429,69 @@
             .whatsapp-text {
                 font-size: 12px;
             }
+
+            .side-menu {
+                --menu-collapsed-width: 58px;
+                --menu-expanded-width: min(270px, 84vw);
+            }
+
+            .side-menu__header,
+            .side-menu__toggle {
+                height: 58px;
+            }
+
+            .side-menu__toggle,
+            .side-menu__icon {
+                width: 58px;
+            }
         }
     </style>
 </head>
 <body>
+    <!-- Barra lateral de navegação -->
+    <aside class="side-menu" id="sideMenu" aria-label="Menu principal">
+        <div class="side-menu__header">
+            <button
+                class="side-menu__toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Abrir menu"
+                aria-expanded="false"
+                aria-controls="mainNavigation"
+                title="Menu"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 7h16"></path>
+                    <path d="M4 12h16"></path>
+                    <path d="M4 17h16"></path>
+                </svg>
+            </button>
+            <div class="side-menu__brand" aria-hidden="true">
+                <strong>Rio Preto</strong>
+                <span>Construções</span>
+            </div>
+        </div>
+
+        <nav class="side-menu__nav" id="mainNavigation">
+            <a class="side-menu__link" href="./planejador/" title="Planejador de voo">
+                <span class="side-menu__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 3.5 9.5 9 4 11.5l5.5 2.5L12 20.5l2.5-6.5 5.5-2.5L14.5 9 12 3.5Z"></path>
+                        <circle cx="12" cy="11.5" r="1.7"></circle>
+                    </svg>
+                </span>
+                <span class="side-menu__label">Planejador de voo</span>
+            </a>
+        </nav>
+
+    </aside>
+    <div class="side-menu__backdrop" id="menuBackdrop" aria-hidden="true"></div>
+
     <div class="container">
         <div class="logo">
             <img src="Logo.png" alt="Rio Preto Construções">
         </div>
-        
+
         <div class="loading-container">
             <div class="maintenance-label">EM MANUTENÇÃO</div>
             <div class="loading-bar">
@@ -274,11 +502,38 @@
     </div>
 
     <!-- Botão WhatsApp flutuante -->
-    <a href="https://wa.me/5561999214746?text=Olá! Gostaria de mais informações sobre os serviços da Rio Preto Construções." class="whatsapp-float" target="_blank">
+    <a href="https://wa.me/5561999214746?text=Olá! Gostaria de mais informações sobre os serviços da Rio Preto Construções." class="whatsapp-float" target="_blank" rel="noopener noreferrer">
         <svg class="whatsapp-icon" viewBox="0 0 24 24">
             <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.893 3.488"/>
         </svg>
         <span class="whatsapp-text">Fale Conosco</span>
     </a>
+
+    <script>
+        (() => {
+            const sideMenu = document.getElementById('sideMenu');
+            const menuToggle = document.getElementById('menuToggle');
+            const menuBackdrop = document.getElementById('menuBackdrop');
+
+            const setMenuState = (open) => {
+                sideMenu.classList.toggle('is-open', open);
+                menuBackdrop.classList.toggle('is-visible', open);
+                menuToggle.setAttribute('aria-expanded', String(open));
+                menuToggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+            };
+
+            menuToggle.addEventListener('click', () => {
+                setMenuState(!sideMenu.classList.contains('is-open'));
+            });
+
+            menuBackdrop.addEventListener('click', () => setMenuState(false));
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    setMenuState(false);
+                }
+            });
+        })();
+    </script>
 </body>
 </html>

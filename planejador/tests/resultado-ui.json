@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "metrics": {
+    "#metricArea": "35,69 ha",
+    "#metricBufferArea": "48,67 ha",
+    "#metricLines": "13",
+    "#metricWaypoints": "52",
+    "#metricDistance": "10,25 km",
+    "#metricTime": "15min 31s"
+  },
+  "errors": [],
+  "download_bytes": 2265
+}

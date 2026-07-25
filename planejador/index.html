@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Planejador de voo para geração de rotas DJI em KMZ, executado diretamente no navegador.">
+  <title>Planejador de Voo | Rio Preto Construções</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="https://www.riopretoconstrucoes.com.br/" aria-label="Rio Preto Construções">
+        <img src="assets/logo-rio-preto-branca.png" alt="Rio Preto Ambiental e Construções">
+      </a>
+      <div class="title-block"><strong>Planejador de Voo</strong><span>Poligonal e exportação DJI</span></div>
+      <div class="local-badge">Sem login · sem salvar dados</div>
+    </header>
+
+    <section class="workspace">
+      <div class="map-wrap">
+        <div id="map" aria-label="Mapa do planejador"></div>
+        <form class="search-box" id="searchForm">
+          <input id="searchInput" type="search" placeholder="Buscar endereço ou digitar latitude, longitude" autocomplete="off">
+          <button type="submit">Buscar</button>
+        </form>
+        <div class="map-tools">
+          <button class="map-tool" id="locateBtn" title="Minha localização" type="button">◎</button>
+          <button class="map-tool" id="fitBtn" title="Enquadrar área" type="button">⌗</button>
+        </div>
+        <div class="map-hint" id="mapHint">Clique no mapa para marcar os vértices. Use “Finalizar desenho” quando terminar.</div>
+      </div>
+
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <h1>Configuração do voo</h1>
+          <p>Desenhe ou importe a poligonal e gere o arquivo no próprio navegador.</p>
+        </div>
+
+        <section class="panel">
+          <h2 class="panel-title"><span class="step">1</span> Área da missão</h2>
+          <div class="draw-actions">
+            <button type="button" class="btn btn-secondary" id="drawBtn">Desenhar área</button>
+            <button type="button" class="btn btn-secondary" id="finishDrawBtn">Finalizar desenho</button>
+            <label class="btn btn-secondary" for="fileInput">Importar KML/GeoJSON</label>
+            <input id="fileInput" type="file" accept=".kml,.geojson,.json,application/vnd.google-earth.kml+xml,application/geo+json">
+            <button type="button" class="btn btn-danger" id="clearBtn">Limpar mapa</button>
+          </div>
+          <div class="status" id="areaStatus">Nenhuma poligonal definida.</div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title"><span class="step">2</span> Dados da operação</h2>
+          <div class="field"><label for="operationName">Nome da operação</label><input id="operationName" value="Levantamento Rio Preto" maxlength="80"></div>
+          <div class="grid-2">
+            <div class="field"><label for="altitude">Altura do voo (m)</label><input id="altitude" type="number" min="1" max="500" step="1" value="120"></div>
+            <div class="field"><label for="speed">Velocidade (m/s)</label><input id="speed" type="number" min="0.5" max="30" step="0.5" value="11"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label for="lineSpacing">Distância entre linhas (m)</label><input id="lineSpacing" type="number" min="1" max="500" step="1" value="50"></div>
+            <div class="field"><label for="buffer">Buffer externo (m)</label><input id="buffer" type="number" min="0" max="1000" step="1" value="50"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label for="gimbalPitch">Inclinação do gimbal (0° manual / -90° baixo)</label><input id="gimbalPitch" type="number" min="-90" max="30" step="1" value="0"></div>
+            <div class="field"><label for="finishAction">Ao terminar</label><select id="finishAction"><option value="goHome" selected>Retornar ao ponto inicial</option><option value="hover">Permanecer pairando</option><option value="land">Pousar</option></select></div>
+          </div>
+          <div class="field"><label for="directionMode">Direção das linhas</label><select id="directionMode"><option value="auto" selected>Automática — paralela ao maior lado</option><option value="manual">Definir ângulo manual</option></select></div>
+          <div class="field" id="bearingField" hidden><label for="bearing">Azimute das linhas (0° norte / 90° leste)</label><input id="bearing" type="number" min="0" max="359.9" step="0.1" value="0"></div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title"><span class="step">3</span> Gerar arquivo</h2>
+          <button type="button" class="btn btn-primary" id="generateBtn">Gerar plano de voo</button>
+          <button type="button" class="btn btn-reverse" id="reverseRouteBtn" disabled>Trocar início ↔ fim</button>
+          <div class="route-direction-note">Use este botão depois de gerar a rota para inverter o sentido do voo.</div>
+          <div class="status" id="generateStatus">O processamento será feito localmente e não será enviado ao servidor.</div>
+        </section>
+
+        <section class="panel results" id="resultsPanel">
+          <h2 class="panel-title"><span class="step">✓</span> Plano gerado</h2>
+          <div class="metrics">
+            <div class="metric"><span>Área solicitada</span><strong id="metricArea">—</strong></div>
+            <div class="metric"><span>Área com buffer</span><strong id="metricBufferArea">—</strong></div>
+            <div class="metric"><span>Linhas</span><strong id="metricLines">—</strong></div>
+            <div class="metric"><span>Waypoints</span><strong id="metricWaypoints">—</strong></div>
+            <div class="metric"><span>Distância</span><strong id="metricDistance">—</strong></div>
+            <div class="metric"><span>Tempo estimado</span><strong id="metricTime">—</strong></div>
+          </div>
+          <div class="downloads">
+            <button type="button" class="btn" id="downloadKmzBtn">Baixar arquivo para o drone (.KMZ)</button>
+            <button type="button" class="btn" id="downloadKmlBtn">Baixar visualização (.KML)</button>
+          </div>
+        </section>
+
+        <section class="panel"><div class="notice">Confira a rota, altitude, obstáculos, autonomia, espaço aéreo e autorização no SARPAS antes da operação. O arquivo é gerado sem armazenamento no site.</div></section>
+      </aside>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="vendor/jszip/jszip.min.js"></script>
+  <script src="flight-planner.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

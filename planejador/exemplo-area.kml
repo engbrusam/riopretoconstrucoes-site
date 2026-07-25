@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Área de exemplo — Rio Preto</name>
+    <Placemark>
+      <name>Poligonal de teste</name>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+              -47.900000,-15.800000,0
+              -47.894000,-15.800000,0
+              -47.894000,-15.795000,0
+              -47.900000,-15.795000,0
+              -47.900000,-15.800000,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+  </Document>
+</kml>
