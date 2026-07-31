@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+
+<html lang="pt-br">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport"/>
+<title>Calculadora Hidrológica | Rio Preto Ambiental e Construções</title>
+<link href="styles.css" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+
+<meta content="Módulo de cálculos hidrológicos, canais e bueiros da Rio Preto Ambiental e Construções." name="description"/><link href="assets/favicon.png" rel="icon" type="image/png"/></head>
+<body class="rio-preto-module">
+<!-- OVERLAY DE LOGIN -->
+
+<header class="header">
+<div class="brand-block">
+<img alt="Rio Preto Ambiental e Construções" class="brand-logo" src="assets/logo-rio-preto.png"/>
+<img alt="" aria-hidden="true" hidden id="reportLogoWhite" src="assets/logo-rio-preto-branca.png"/>
+<div class="header-text">
+<span class="module-eyebrow">FERRAMENTAS DE ENGENHARIA</span>
+<h1>Calculadora Hidrológica</h1>
+<p>Método Racional · Canais por Manning · Bueiros</p>
+</div>
+</div>
+<nav aria-label="Módulos da calculadora" class="nav-tabs">
+<button class="nav-btn active" data-page="racional">🌧️ Hidrologia</button>
+<button class="nav-btn" data-page="manning">〽️ Canais</button>
+<button class="nav-btn" data-page="bueiro">🏗️ Bueiros</button>
+<button class="help-btn" id="helpBtn">❔ Equações e tabelas</button>
+</nav>
+</header>
+<div class="app-container">
+<!-- Página 1: Método Racional (Brasília-DF) -->
+<div class="page active-page" id="page-racional">
+<div class="two-col">
+<aside class="sidebar">
+<div class="card">
+<div class="card-title">📐 Dados da Bacia</div>
+<div class="input-group">
+<label>Área da bacia</label>
+<div class="row-2col">
+<input id="areaValor" step="any" type="number" value="2.23"/>
+<select id="areaUnidade">
+<option value="km2">km²</option>
+<option value="m2">m²</option>
+</select>
+</div>
+<div class="hint">Insira a área e selecione a unidade</div>
+</div>
+<div class="input-group">
+<label>Comprimento do Talvegue (L) [m]</label>
+<input id="talvegue" step="any" type="number" value="1663"/>
+<div class="hint">Comprimento do curso d'água principal em metros</div>
+</div>
+</div>
+<div class="card">
+<div class="card-title">🎯 Cotas e Tempo de Retorno</div>
+<div class="row-2col">
+<div class="input-group">
+<label>Cota Montante (m)</label>
+<input id="cotaMontante" step="any" type="number" value="1118"/>
+</div>
+<div class="input-group">
+<label>Cota Jusante (m)</label>
+<input id="cotaJusante" step="any" type="number" value="1061"/>
+</div>
+</div>
+<div class="input-group">
+<label>Tempo de Retorno (T) [anos]</label>
+<input id="tempoRetorno" step="any" type="number" value="10"/>
+<div class="hint">Recomendado: 5 a 100 anos (Brasília-DF: 10 a 25 anos)</div>
+</div>
+</div>
+<div class="card">
+<div class="card-title">⚙️ Equação IDF</div>
+<div class="input-group">
+<label>Selecionar equação</label>
+<select id="idfEquacao">
+<option value="brasilia">📐 Brasília-DF (Concremat/GDF, 2009)</option>
+<option value="custom">✏️ Personalizada (Regionalizada)</option>
+</select>
+</div>
+<div id="idfCustomPanel" style="display:none;">
+<div class="input-group">
+<label>Equação personalizada (I = K × T^a / (tc + b)^c)</label>
+<div class="row-2col">
+<input id="idfK" placeholder="K" step="any" type="number" value="1574.7"/>
+<input id="idfA" placeholder="a" step="any" type="number" value="0.207"/>
+</div>
+<div class="row-2col" style="margin-top: 5px;">
+<input id="idfB" placeholder="b" step="any" type="number" value="11"/>
+<input id="idfC" placeholder="c" step="any" type="number" value="0.884"/>
+</div>
+<div class="hint">Formato: I = K × T^a / (tc + b)^c (mm/h)</div>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="card-title">⏱️ Tempo de Concentração (tc)</div>
+<div class="input-group">
+<label>Método de cálculo</label>
+<select id="tcMetodo">
+<option value="auto">Calcular automaticamente (Kirpich)</option>
+<option value="manual">Inserir manualmente</option>
+</select>
+</div>
+<div class="input-group" id="tcManualGroup" style="display:none;">
+<label>Tempo de concentração (minutos)</label>
+<input id="tcManual" step="any" type="number" value="30"/>
+</div>
+</div>
+<div class="card">
+<div class="card-title">💧 Coeficiente de Runoff (C)</div>
+<div class="input-group">
+<label>Selecionar tipo de superfície</label>
+<select id="runoffPreset">
+<option value="custom">✏️ Personalizado</option>
+<option value="0.10">🌲 Área rural/parque (C=0,10)</option>
+<option value="0.30">🏡 Residencial baixa densidade (C=0,30)</option>
+<option value="0.50">🏘️ Residencial média densidade (C=0,50)</option>
+<option value="0.70">🏢 Comercial/Industrial (C=0,70)</option>
+<option value="0.90">🌆 Centro urbano/Asfalto (C=0,90)</option>
+</select>
+</div>
+<div class="input-group">
+<label>Coeficiente C (0 &lt; C ≤ 1)</label>
+<input id="runoffCustom" step="0.01" type="number" value="0.70"/>
+</div>
+<div class="hint">Utilize a tabela abaixo como referência para escolher o valor adequado</div>
+</div>
+<button class="calc-btn export-pdf-btn" id="exportarRacionalPdfBtn" type="button">📄 Exportar relatório em PDF</button>
+<div class="export-hint">O PDF incluirá dados de entrada, memória de cálculo, resultados, parâmetros e gráfico IDF.</div>
+<div class="error-msg" id="errorMsgRacional"></div>
+</aside>
+<main class="main">
+<div class="card">
+<div class="card-title">📊 Resultados - Método Racional</div>
+<div class="results-grid">
+<div class="result-card primary">
+<div class="result-label">Vazão de Projeto (Q)</div>
+<div class="result-value" id="qRacionalValor">—</div>
+<div class="result-unit">m³/s</div>
+</div>
+<div class="result-card">
+<div class="result-label">Área da Bacia</div>
+<div class="result-value" id="areaKm2Valor">—</div>
+<div class="result-unit">km²</div>
+</div>
+<div class="result-card">
+<div class="result-label">Coeficiente de Runoff (C)</div>
+<div class="result-value" id="runoffValor">—</div>
+<div class="result-unit">adimensional</div>
+</div>
+<div class="result-card">
+<div class="result-label">Intensidade da Chuva (i)</div>
+<div class="result-value" id="intensidadeValor">—</div>
+<div class="result-unit">mm/h</div>
+</div>
+<div class="result-card">
+<div class="result-label">Declividade Média</div>
+<div class="result-value" id="declividadeValor">—</div>
+<div class="result-unit">m/m</div>
+</div>
+<div class="result-card">
+<div class="result-label">Tempo de Concentração (tc)</div>
+<div class="result-value" id="tcValor">—</div>
+<div class="result-unit">minutos</div>
+</div>
+</div>
+</div>
+<!-- GRÁFICO IDF -->
+<div class="card">
+<div class="card-title">📈 Curvas IDF - Intensidade-Duração-Frequência</div>
+<div class="chart-container">
+<canvas height="250" id="idfChart" style="max-width:100%; height:auto;" width="400"></canvas>
+<div class="chart-legend" id="chartLegend"></div>
+<div class="chart-note" id="chartNote">
+                                Curvas geradas a partir da equação IDF de Brasília-DF ou equação personalizada
+                            </div>
+</div>
+</div>
+<!-- TABELA DE COEFICIENTES DE RUNOFF PARA CONSULTA -->
+<div class="card">
+<div class="card-title">📋 Tabela de Referência 1 - Coeficiente de Escoamento Superficial "C"
+                        </div>
+<div style="overflow-x: auto; max-height: 400px; overflow-y: auto;">
+<table class="runoff-table">
+<thead>
+<tr>
+<th>Categoria</th>
+<th>Tipo de Superfície</th>
+<th>Valor de "C"</th>
+</tr>
+</thead>
+<tbody>
+<tr class="runoff-category">
+<td colspan="3">🌾 ÁREA RURAL</td>
+</tr>
+<tr>
+<td></td>
+<td>Solo arenoso, plano (&lt;2%)</td>
+<td>0,05 a 0,10</td>
+</tr>
+<tr>
+<td></td>
+<td>Solo arenoso, médio (2% a 7%)</td>
+<td>0,10 a 0,15</td>
+</tr>
+<tr>
+<td></td>
+<td>Solo arenoso, ondulado (&gt;7%)</td>
+<td>0,15 a 0,20</td>
+</tr>
+<tr>
+<td></td>
+<td>Solo argiloso, plano (&lt;2%)</td>
+<td>0,13 a 0,17</td>
+</tr>
+<tr>
+<td></td>
+<td>Solo argiloso, médio (2% a 7%)</td>
+<td>0,18 a 0,22</td>
+</tr>
+<tr>
+<td></td>
+<td>Solo argiloso, ondulado (&gt;7%)</td>
+<td>0,23 a 0,35</td>
+</tr>
+<tr class="runoff-category">
+<td colspan="3">🏢 ÁREA COMERCIAL</td>
+</tr>
+<tr>
+<td></td>
+<td>Centro Comercial</td>
+<td>0,70 a 0,95</td>
+</tr>
+<tr>
+<td></td>
+<td>Arredores</td>
+<td>0,50 a 0,70</td>
+</tr>
+<tr class="runoff-category">
+<td colspan="3">🏘️ ÁREA RESIDENCIAL</td>
+</tr>
+<tr>
+<td></td>
+<td>Área de edificação</td>
+<td>0,30 a 0,50</td>
+</tr>
+<tr>
+<td></td>
+<td>Área de edificação multifamiliar, dispersa</td>
+<td>0,40 a 0,60</td>
+</tr>
+<tr>
+<td></td>
+<td>Área de edificação multifamiliar, densa</td>
+<td>0,60 a 0,75</td>
+</tr>
+<tr>
+<td></td>
+<td>Área suburbana</td>
+<td>0,25 a 0,40</td>
+</tr>
+<tr>
+<td></td>
+<td>Área de edifício de apartamento</td>
+<td>0,50 a 0,70</td>
+</tr>
+<tr class="runoff-category">
+<td colspan="3">🏭 ÁREA INDUSTRIAL</td>
+</tr>
+<tr>
+<td></td>
+<td>Baixa densidade</td>
+<td>0,50 a 0,80</td>
+</tr>
+<tr>
+<td></td>
+<td>Alta densidade</td>
+<td>0,60 a 0,90</td>
+</tr>
+<tr>
+<td></td>
+<td>Parque, cemitério, gramados</td>
+<td>0,10 a 0,25</td>
+</tr>
+<tr>
+<td></td>
+<td>Pátio de recreação (playgrounds)</td>
+<td>0,20 a 0,35</td>
+</tr>
+<tr>
+<td></td>
+<td>Pátio ferroviário</td>
+<td>0,20 a 0,40</td>
+</tr>
+<tr>
+<td></td>
+<td>Área sem melhoramento</td>
+<td>0,10 a 0,30</td>
+</tr>
+<tr class="runoff-category">
+<td colspan="3">🛣️ PAVIMENTOS</td>
+</tr>
+<tr>
+<td></td>
+<td>Pavimento asfáltico</td>
+<td>0,70 a 0,95</td>
+</tr>
+<tr>
+<td></td>
+<td>Pavimento de concreto de cimento</td>
+<td>0,80 a 0,95</td>
+</tr>
+<tr>
+<td></td>
+<td>Piso cerâmico e paralelepípedo</td>
+<td>0,70 a 0,85</td>
+</tr>
+<tr>
+<td></td>
+<td>Passeios e alamedas</td>
+<td>0,75 a 0,85</td>
+</tr>
+<tr>
+<td></td>
+<td>Telhados</td>
+<td>0,75 a 0,95</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="hint" style="margin-top: 8px;">↑ Utilize esta tabela como referência para escolher o
+                            valor do coeficiente C no campo acima ↑</div>
+</div>
+<div class="info-bar" id="infoRacional">
+                        📐 Equação IDF - Brasília-DF (Concremat Engenharia/GDF, 2009)<br/>
+                        I = 1574,7 × T^0,207 / (tc + 11)^0,884 (mm/h)<br/>
+                        Q = (C × I × A_km²) / 3,6 (m³/s)
+                    </div>
+</main>
+</div>
+</div>
+<!-- Página 2: Manning (Canais) -->
+<div class="page" id="page-manning">
+<div class="two-col">
+<aside class="sidebar">
+<div class="card">
+<div class="card-title">Tipo de Canal</div>
+<div class="channel-grid" id="channelGrid">
+<button class="channel-btn active" data-type="retangular"><span class="ch-icon">▭</span>Retangular</button>
+<button class="channel-btn" data-type="triangular"><span class="ch-icon">△</span>Triangular</button>
+<button class="channel-btn" data-type="trapezoidal"><span class="ch-icon">⬠</span>Trapezoidal</button>
+<button class="channel-btn" data-type="circular"><span class="ch-icon">○</span>Circular</button>
+</div>
+</div>
+<div class="card">
+<div class="card-title">Parâmetros Hidráulicos</div>
+<div class="input-group">
+<label>Coeficiente de Manning (n)
+                                <span class="help-manning-link" onclick="document.getElementById('helpBtn').click()" style="cursor:pointer; color: var(--accent); margin-left: 6px; font-size: 0.7rem;">📖 Tabela completa</span>
+</label>
+<input id="manningN" step="0.001" type="number" value="0.013"/>
+<div class="hint">Concreto: 0,013 | Terra: 0,025 | Revestido: 0,015</div>
+</div>
+<div class="input-group">
+<label>Declividade</label>
+<div class="row-2col">
+<select id="slopeType">
+<option value="m_per_m">m/m</option>
+<option value="percent">%</option>
+</select>
+<input id="slopeValue" step="any" type="number" value="0.005"/>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="card-title">Geometria da Seção</div>
+<div id="geometricArea"></div>
+</div>
+<button class="calc-btn export-pdf-btn" id="exportarManningPdfBtn" type="button">📄 Exportar relatório do canal em PDF</button>
+<div class="export-hint">O PDF incluirá parâmetros, geometria da seção, memória de cálculo, resultados e desenho do canal.</div>
+<div class="error-msg" id="errorMsgManning"></div>
+</aside>
+<main class="main">
+<div class="card">
+<div class="card-title">Seção Transversal</div>
+<div class="svg-container" id="svgContainer"></div>
+</div>
+<div class="results-grid">
+<div class="result-card primary">
+<div class="result-label">Vazão (Q)</div>
+<div class="result-value" id="vazaoValor">—</div>
+<div class="result-unit">m³/s</div>
+</div>
+<div class="result-card">
+<div class="result-label">Velocidade</div>
+<div class="result-value" id="velocidadeValor">—</div>
+<div class="result-unit">m/s</div>
+</div>
+<div class="result-card">
+<div class="result-label">Área Molhada</div>
+<div class="result-value" id="areaMolhadaValor">—</div>
+<div class="result-unit">m²</div>
+</div>
+<div class="result-card">
+<div class="result-label">Perímetro Molhado</div>
+<div class="result-value" id="perimetroValor">—</div>
+<div class="result-unit">m</div>
+</div>
+<div class="result-card">
+<div class="result-label">Raio Hidráulico</div>
+<div class="result-value" id="raioHidraulico">—</div>
+<div class="result-unit">m</div>
+</div>
+</div>
+<div class="info-bar" id="geometricInfo">Parâmetros geométricos</div>
+</main>
+</div>
+</div>
+<!-- Página 3: Bueiros DNIT -->
+<div class="page" id="page-bueiro">
+<div style="background: var(--surface); padding: 0.8rem 1.4rem; border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+<span style="font-size: 0.75rem; color: var(--text-muted);">📐 Tipo de Bueiro:</span>
+<div class="bueiro-nav" id="bueiroNav" style="margin-left: 0;">
+<button class="bueiro-nav-btn active" data-bueiro="circular">🔄 Bueiro Circular</button>
+<button class="bueiro-nav-btn" data-bueiro="celular">🧱 Bueiro Celular</button>
+</div>
+</div>
+<!-- Sub-página: Bueiro Circular -->
+<div class="bueiro-subpage active-bueiro" id="bueiro-circular">
+<div class="two-col">
+<aside class="sidebar">
+<div class="card">
+<div class="card-title">📐 Dados do Bueiro Circular</div>
+<div class="input-group">
+<label>Cota Montante (m)</label>
+<input id="circCotaMontante" step="any" type="number" value="1051.00"/>
+</div>
+<div class="input-group">
+<label>Cota Jusante (m)</label>
+<input id="circCotaJusante" step="any" type="number" value="1050.80"/>
+</div>
+<div class="input-group">
+<label>Comprimento do Bueiro (m)</label>
+<input id="circComprimento" step="any" type="number" value="12.00"/>
+</div>
+<div class="input-group">
+<label>Declividade</label>
+<div class="row-2col">
+<select id="circSlopeType">
+<option value="auto">Calcular (Δh/L)</option>
+<option value="manual">Inserir manualmente</option>
+</select>
+<input disabled="" id="circSlopeValue" placeholder="m/m" step="any" type="number" value="0.01"/>
+</div>
+<div class="hint" id="circSlopeHint">Declividade calculada a partir das cotas</div>
+</div>
+</div>
+<div class="card">
+<div class="card-title">🕳️ Geometria do Bueiro</div>
+<div class="input-group">
+<label>Diâmetro do Tubo (m)</label>
+<select id="circDiametro">
+<option value="0.60">0,60 m</option>
+<option value="0.80">0,80 m</option>
+<option value="1.00">1,00 m</option>
+<option value="1.20">1,20 m</option>
+<option value="1.50">1,50 m</option>
+</select>
+</div>
+<div class="input-group">
+<label>Quantidade de Tubos</label>
+<input id="circQuantidade" min="1" step="1" type="number" value="1"/>
+<div class="hint">Número de tubos em paralelo</div>
+</div>
+<div class="input-group">
+<label>Altura da Lâmina d'Água (y) [m]</label>
+<input id="circAlturaAgua" step="any" type="number" value="0.30"/>
+<div class="hint">Altura da água dentro do tubo (0 &lt; y ≤ D)</div>
+</div>
+</div>
+<div class="card">
+<div class="card-title">📊 Coeficiente de Manning (n)
+                                    <span class="help-manning-link" onclick="document.getElementById('helpBtn').click()" style="cursor:pointer; color: var(--accent); margin-left: 6px; font-size: 0.7rem;">📖 Tabela completa</span>
+</div>
+<div class="manning-grid" id="circManningGrid">
+<button class="manning-preset-btn" data-n="0.010">PVC (0,010)</button>
+<button class="manning-preset-btn" data-n="0.011">Plástico (0,011)</button>
+<button class="manning-preset-btn active" data-n="0.013">Concreto (0,013)</button>
+<button class="manning-preset-btn" data-n="0.015">Aço (0,015)</button>
+<button class="manning-preset-btn" data-n="0.020">Ferro Fundido (0,020)</button>
+<button class="manning-preset-btn" data-n="0.025">Terra (0,025)</button>
+</div>
+<div class="input-group">
+<label>Valor personalizado de n</label>
+<input id="circManningCustom" step="0.001" type="number" value="0.013"/>
+</div>
+</div>
+<button class="calc-btn export-pdf-btn" id="exportarBueiroCircularPdfBtn" type="button">📄 Exportar relatório do bueiro circular em PDF</button>
+<div class="export-hint">O PDF incluirá cotas, declividade, geometria, memória de cálculo, resultados e desenho da seção.</div>
+<div class="error-msg" id="errorMsgCircular"></div>
+</aside>
+<main class="main">
+<div class="card">
+<div class="card-title">🔄 Seção Transversal - Bueiro Circular</div>
+<div class="svg-container" id="circSvgContainer"></div>
+</div>
+<div class="results-grid">
+<div class="result-card primary">
+<div class="result-label">Vazão Total (Q)</div>
+<div class="result-value" id="circVazaoTotal">—</div>
+<div class="result-unit">m³/s</div>
+</div>
+<div class="result-card">
+<div class="result-label">Vazão por Tubo</div>
+<div class="result-value" id="circVazaoUnitaria">—</div>
+<div class="result-unit">m³/s</div>
+</div>
+<div class="result-card">
+<div class="result-label">Velocidade</div>
+<div class="result-value" id="circVelocidade">—</div>
+<div class="result-unit">m/s</div>
+</div>
+<div class="result-card">
+<div class="result-label">Área Molhada</div>
+<div class="result-value" id="circAreaMolhada">—</div>
+<div class="result-unit">m²</div>
+</div>
+<div class="result-card">
+<div class="result-label">Perímetro Molhado</div>
+<div class="result-value" id="circPerimetro">—</div>
+<div class="result-unit">m</div>
+</div>
+<div class="result-card">
+<div class="result-label">Raio Hidráulico</div>
+<div class="result-value" id="circRaioHidraulico">—</div>
+<div class="result-unit">m</div>
+</div>
+<div class="result-card">
+<div class="result-label">Declividade</div>
+<div class="result-value" id="circDeclividade">—</div>
+<div class="result-unit">m/m</div>
+</div>
+<div class="result-card">
+<div class="result-label">Número de Tubos</div>
+<div class="result-value" id="circNumTubos">—</div>
+<div class="result-unit">unidades</div>
+</div>
+</div>
+<!-- TABELA 1 - BUEIROS CIRCULARES DNIT -->
+<div class="card">
+<div class="card-title">📋 Tabela de referência 2 - Bueiros Circulares de Concreto (BSTC,
+                                BDTC, BTTC)</div>
+<div class="table-container">
+<table class="dnit-table">
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Diâmetro (m)</th>
+<th>Área Molhada Crítica (m²)</th>
+<th>Vazão Crítica (m³/s)</th>
+<th>Velocidade Crítica (m/s)</th>
+<th>Declividade Crítica (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BSTC</td>
+<td>0.60</td>
+<td>0.22</td>
+<td>0.43</td>
+<td>1.98</td>
+<td>0.88</td>
+</tr>
+<tr>
+<td>BSTC</td>
+<td>0.80</td>
+<td>0.39</td>
+<td>0.88</td>
+<td>2.29</td>
+<td>0.80</td>
+</tr>
+<tr>
+<td>BSTC</td>
+<td>1.00</td>
+<td>0.60</td>
+<td>1.53</td>
+<td>2.56</td>
+<td>0.74</td>
+</tr>
+<tr>
+<td>BSTC</td>
+<td>1.20</td>
+<td>0.87</td>
+<td>2.42</td>
+<td>2.80</td>
+<td>0.70</td>
+</tr>
+<tr>
+<td>BSTC</td>
+<td>1.50</td>
+<td>1.35</td>
+<td>4.22</td>
+<td>3.14</td>
+<td>0.65</td>
+</tr>
+<tr>
+<td>BDTC</td>
+<td>1.00</td>
+<td>1.20</td>
+<td>3.07</td>
+<td>2.56</td>
+<td>0.74</td>
+</tr>
+<tr>
+<td>BDTC</td>
+<td>1.20</td>
+<td>1.73</td>
+<td>4.84</td>
+<td>2.80</td>
+<td>0.70</td>
+</tr>
+<tr>
+<td>BDTC</td>
+<td>1.50</td>
+<td>2.71</td>
+<td>8.45</td>
+<td>3.14</td>
+<td>0.65</td>
+</tr>
+<tr>
+<td>BTTC</td>
+<td>1.00</td>
+<td>1.81</td>
+<td>4.60</td>
+<td>2.56</td>
+<td>0.74</td>
+</tr>
+<tr>
+<td>BTTC</td>
+<td>1.20</td>
+<td>2.60</td>
+<td>7.26</td>
+<td>2.80</td>
+<td>0.70</td>
+</tr>
+<tr>
+<td>BTTC</td>
+<td>1.50</td>
+<td>4.06</td>
+<td>12.67</td>
+<td>3.14</td>
+<td>0.65</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-hint">↑ Tabela de referência DNIT - Bueiros tubulares de concreto
+                                trabalhando como canal (ec=D) ↑</div>
+</div>
+<div class="info-bar" id="circInfoBar">
+                            📐 Fórmula de Manning: Q = (A × R^(2/3) × √S) / n<br/>
+                            Bueiro Circular - Seção parcialmente cheia
+                        </div>
+</main>
+</div>
+</div>
+<!-- Sub-página: Bueiro Celular -->
+<div class="bueiro-subpage" id="bueiro-celular">
+<div class="two-col">
+<aside class="sidebar">
+<div class="card">
+<div class="card-title">📐 Dados do Bueiro Celular</div>
+<div class="input-group">
+<label>Cota Montante (m)</label>
+<input id="cellCotaMontante" step="any" type="number" value="100.00"/>
+</div>
+<div class="input-group">
+<label>Cota Jusante (m)</label>
+<input id="cellCotaJusante" step="any" type="number" value="99.50"/>
+</div>
+<div class="input-group">
+<label>Comprimento do Bueiro (m)</label>
+<input id="cellComprimento" step="any" type="number" value="50.00"/>
+</div>
+<div class="input-group">
+<label>Declividade</label>
+<div class="row-2col">
+<select id="cellSlopeType">
+<option value="auto">Calcular (Δh/L)</option>
+<option value="manual">Inserir manualmente</option>
+</select>
+<input disabled="" id="cellSlopeValue" placeholder="m/m" step="any" type="number" value="0.01"/>
+</div>
+<div class="hint" id="cellSlopeHint">Declividade calculada a partir das cotas</div>
+</div>
+</div>
+<div class="card">
+<div class="card-title">🧱 Geometria do Bueiro Celular</div>
+<div class="input-group">
+<label>Largura (b) [m]</label>
+<input id="cellLargura" step="any" type="number" value="1.50"/>
+</div>
+<div class="input-group">
+<label>Altura (h) [m]</label>
+<input id="cellAltura" step="any" type="number" value="1.50"/>
+</div>
+<div class="input-group">
+<label>Quantidade de Células</label>
+<input id="cellQuantidade" min="1" step="1" type="number" value="1"/>
+<div class="hint">Número de células em paralelo</div>
+</div>
+<div class="input-group">
+<label>Altura da Lâmina d'Água (y) [m]</label>
+<input id="cellAlturaAgua" step="any" type="number" value="1.20"/>
+<div class="hint">Altura da água dentro da célula (0 &lt; y ≤ h)</div>
+</div>
+</div>
+<div class="card">
+<div class="card-title">📊 Coeficiente de Manning (n)
+                                    <span class="help-manning-link" onclick="document.getElementById('helpBtn').click()" style="cursor:pointer; color: var(--accent); margin-left: 6px; font-size: 0.7rem;">📖 Tabela completa</span>
+</div>
+<div class="manning-grid" id="cellManningGrid">
+<button class="manning-preset-btn" data-n="0.010">PVC (0,010)</button>
+<button class="manning-preset-btn" data-n="0.011">Plástico (0,011)</button>
+<button class="manning-preset-btn active" data-n="0.013">Concreto (0,013)</button>
+<button class="manning-preset-btn" data-n="0.015">Aço (0,015)</button>
+<button class="manning-preset-btn" data-n="0.020">Ferro Fundido (0,020)</button>
+<button class="manning-preset-btn" data-n="0.025">Terra (0,025)</button>
+</div>
+<div class="input-group">
+<label>Valor personalizado de n</label>
+<input id="cellManningCustom" step="0.001" type="number" value="0.013"/>
+</div>
+</div>
+<button class="calc-btn export-pdf-btn" id="exportarBueiroCelularPdfBtn" type="button">📄 Exportar relatório do bueiro celular em PDF</button>
+<div class="export-hint">O PDF incluirá cotas, declividade, geometria, memória de cálculo, resultados e desenho da seção.</div>
+<div class="error-msg" id="errorMsgCelular"></div>
+</aside>
+<main class="main">
+<div class="card">
+<div class="card-title">🧱 Seção Transversal - Bueiro Celular</div>
+<div class="svg-container" id="cellSvgContainer"></div>
+</div>
+<div class="results-grid">
+<div class="result-card primary">
+<div class="result-label">Vazão Total (Q)</div>
+<div class="result-value" id="cellVazaoTotal">—</div>
+<div class="result-unit">m³/s</div>
+</div>
+<div class="result-card">
+<div class="result-label">Vazão por Célula</div>
+<div class="result-value" id="cellVazaoUnitaria">—</div>
+<div class="result-unit">m³/s</div>
+</div>
+<div class="result-card">
+<div class="result-label">Velocidade</div>
+<div class="result-value" id="cellVelocidade">—</div>
+<div class="result-unit">m/s</div>
+</div>
+<div class="result-card">
+<div class="result-label">Área Molhada</div>
+<div class="result-value" id="cellAreaMolhada">—</div>
+<div class="result-unit">m²</div>
+</div>
+<div class="result-card">
+<div class="result-label">Perímetro Molhado</div>
+<div class="result-value" id="cellPerimetro">—</div>
+<div class="result-unit">m</div>
+</div>
+<div class="result-card">
+<div class="result-label">Raio Hidráulico</div>
+<div class="result-value" id="cellRaioHidraulico">—</div>
+<div class="result-unit">m</div>
+</div>
+<div class="result-card">
+<div class="result-label">Declividade</div>
+<div class="result-value" id="cellDeclividade">—</div>
+<div class="result-unit">m/m</div>
+</div>
+<div class="result-card">
+<div class="result-label">Número de Células</div>
+<div class="result-value" id="cellNumCelulas">—</div>
+<div class="result-unit">unidades</div>
+</div>
+</div>
+<!-- TABELA 2 - BUEIROS CELULARES DNIT -->
+<div class="card">
+<div class="card-title">📋 Tabela de referência 3 - Bueiros Celulares de Concreto (BSCC,
+                                BDCC, BTCC)</div>
+<div class="table-container">
+<table class="dnit-table">
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Dimensões (m)</th>
+<th>Área Molhada Crítica (m²)</th>
+<th>Vazão Crítica (m³/s)</th>
+<th>Velocidade Crítica (m/s)</th>
+<th>Declividade Crítica (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BSCC</td>
+<td>1,0×1,0</td>
+<td>0,67</td>
+<td>1,71</td>
+<td>2,56</td>
+<td>0,78</td>
+</tr>
+<tr>
+<td>BSCC</td>
+<td>1,5×1,5</td>
+<td>1,50</td>
+<td>4,70</td>
+<td>3,14</td>
+<td>0,68</td>
+</tr>
+<tr>
+<td>BSCC</td>
+<td>2,0×1,5</td>
+<td>2,00</td>
+<td>6,26</td>
+<td>3,14</td>
+<td>0,56</td>
+</tr>
+<tr>
+<td>BSCC</td>
+<td>2,0×2,0</td>
+<td>2,67</td>
+<td>9,64</td>
+<td>3,62</td>
+<td>0,62</td>
+</tr>
+<tr>
+<td>BSCC</td>
+<td>2,0×2,5</td>
+<td>3,33</td>
+<td>13,48</td>
+<td>4,05</td>
+<td>0,69</td>
+</tr>
+<tr>
+<td>BSCC</td>
+<td>2,0×3,0</td>
+<td>4,00</td>
+<td>17,72</td>
+<td>4,43</td>
+<td>0,76</td>
+</tr>
+<tr>
+<td>BSCC</td>
+<td>2,5×2,5</td>
+<td>4,17</td>
+<td>16,85</td>
+<td>4,05</td>
+<td>0,58</td>
+</tr>
+<tr>
+<td>BSCC</td>
+<td>3,0×1,5</td>
+<td>3,00</td>
+<td>9,40</td>
+<td>3,14</td>
+<td>0,44</td>
+</tr>
+<tr>
+<td>BSCC</td>
+<td>3,0×2,0</td>
+<td>4,00</td>
+<td>14,47</td>
+<td>3,62</td>
+<td>0,47</td>
+</tr>
+<tr>
+<td>BSCC</td>
+<td>3,0×2,5</td>
+<td>5,00</td>
+<td>20,22</td>
+<td>4,05</td>
+<td>0,51</td>
+</tr>
+<tr>
+<td>BSCC</td>
+<td>3,0×3,0</td>
+<td>6,00</td>
+<td>26,58</td>
+<td>4,43</td>
+<td>0,54</td>
+</tr>
+<tr>
+<td>BDCC</td>
+<td>2,0×1,5</td>
+<td>4,00</td>
+<td>12,53</td>
+<td>3,14</td>
+<td>0,56</td>
+</tr>
+<tr>
+<td>BDCC</td>
+<td>2,0×2,0</td>
+<td>5,33</td>
+<td>19,29</td>
+<td>3,62</td>
+<td>0,62</td>
+</tr>
+<tr>
+<td>BDCC</td>
+<td>2,0×2,5</td>
+<td>6,67</td>
+<td>26,96</td>
+<td>4,05</td>
+<td>0,69</td>
+</tr>
+<tr>
+<td>BDCC</td>
+<td>2,0×3,0</td>
+<td>8,00</td>
+<td>35,44</td>
+<td>4,43</td>
+<td>0,76</td>
+</tr>
+<tr>
+<td>BDCC</td>
+<td>2,5×2,5</td>
+<td>8,33</td>
+<td>33,70</td>
+<td>4,05</td>
+<td>0,58</td>
+</tr>
+<tr>
+<td>BDCC</td>
+<td>3,0×1,5</td>
+<td>6,00</td>
+<td>17,79</td>
+<td>3,14</td>
+<td>0,44</td>
+</tr>
+<tr>
+<td>BDCC</td>
+<td>3,0×2,0</td>
+<td>8,00</td>
+<td>28,93</td>
+<td>3,62</td>
+<td>0,47</td>
+</tr>
+<tr>
+<td>BDCC</td>
+<td>3,0×2,5</td>
+<td>10,00</td>
+<td>40,44</td>
+<td>4,05</td>
+<td>0,51</td>
+</tr>
+<tr>
+<td>BDCC</td>
+<td>3,0×3,0</td>
+<td>12,00</td>
+<td>53,16</td>
+<td>4,43</td>
+<td>0,54</td>
+</tr>
+<tr>
+<td>BTCC</td>
+<td>2,0×2,0</td>
+<td>8,00</td>
+<td>28,93</td>
+<td>3,62</td>
+<td>0,62</td>
+</tr>
+<tr>
+<td>BTCC</td>
+<td>2,0×2,5</td>
+<td>10,00</td>
+<td>40,44</td>
+<td>4,05</td>
+<td>0,69</td>
+</tr>
+<tr>
+<td>BTCC</td>
+<td>2,5×2,5</td>
+<td>12,50</td>
+<td>50,55</td>
+<td>4,05</td>
+<td>0,58</td>
+</tr>
+<tr>
+<td>BTCC</td>
+<td>3,0×2,0</td>
+<td>12,00</td>
+<td>43,40</td>
+<td>3,63</td>
+<td>0,47</td>
+</tr>
+<tr>
+<td>BTCC</td>
+<td>3,0×2,5</td>
+<td>15,00</td>
+<td>60,66</td>
+<td>4,05</td>
+<td>0,51</td>
+</tr>
+<tr>
+<td>BTCC</td>
+<td>3,0×3,0</td>
+<td>18,00</td>
+<td>79,73</td>
+<td>4,43</td>
+<td>0,54</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-hint">↑ Tabela de referência DNIT - Bueiros celulares de concreto
+                                trabalhando como canal (ec=D) ↑</div>
+</div>
+<div class="info-bar" id="cellInfoBar">
+                            📐 Fórmula de Manning: Q = (A × R^(2/3) × √S) / n<br/>
+                            Bueiro Celular - Seção retangular
+                        </div>
+</main>
+</div>
+</div>
+</div>
+</div>
+<!-- Modal de Ajuda com Equações e Tabela de Manning -->
+<div class="modal" id="helpModal">
+<div class="modal-content">
+<div class="modal-header">
+<h2>Equações, critérios e tabelas de referência</h2>
+<button class="close-modal" id="closeModalBtn">×</button>
+</div>
+<div class="equation-card">
+<h3 style="color: #ff4444;">Termos de Uso e Isenção de Responsabilidade Técnica</h3>
+<p style="margin-bottom: 10px;">O objetivo principal deste site é disponibilizar ferramentas automatizadas de cálculo como um recurso de apoio para estudos, avaliações preliminares e pré-dimensionamentos.</p>
+<p style="margin-bottom: 10px;">Ao utilizar nossas ferramentas, você declara estar ciente e de acordo com as seguintes diretrizes:</p>
+<ol style="margin-left: 20px; margin-bottom: 15px; color: var(--text-muted); font-size: 0.9rem;">
+<li style="margin-bottom: 8px;"><strong style="color: var(--text);">Caráter Auxiliar:</strong> Os dados e cálculos gerados servem estritamente como referência inicial. Eles não substituem, sob nenhuma hipótese, o julgamento, a perícia e a análise crítica de um profissional qualificado.</li>
+<li style="margin-bottom: 8px;"><strong style="color: var(--text);">Validação Obrigatória:</strong> É condição imprescindível que todos os parâmetros inseridos, bem como os resultados e dimensionamentos obtidos, sejam rigorosamente verificados, validados e atestados pelo <strong style="color: var(--accent);">Responsável Técnico</strong> pelo projeto.</li>
+<li style="margin-bottom: 8px;"><strong style="color: var(--text);">Responsabilidade Técnica:</strong> A responsabilidade técnica, civil e criminal por qualquer projeto, laudo ou execução recai integralmente sobre o profissional habilitado que o assina. Os criadores e mantenedores deste site isentam-se de qualquer responsabilidade por eventuais falhas, danos, prejuízos ou inadequações decorrentes da aplicação prática irrestrita das informações aqui geradas.</li>
+</ol>
+<p style="margin-bottom: 0;"><strong>A continuidade do uso deste site implica na aceitação integral destas condições.</strong></p>
+</div>
+<div class="equation-card">
+<h3>🌊 CÁLCULOS HIDROLÓGICOS - Método Racional</h3>
+<div class="equation">Q = (C × I × A) / 3,6</div>
+<div class="description">Q = Vazão de pico (m³/s) | C = Coeficiente de runoff | I = Intensidade (mm/h) |
+                    A = Área (km²)</div>
+<h4>Equação IDF - Brasília-DF (Concremat/GDF, 2009)</h4>
+<div class="equation">I = (1574,7 × T^0,207) / (tc + 11)^0,884</div>
+<div class="description">I = Intensidade (mm/h) | T = Tempo de retorno (anos) | tc = Tempo de
+                    concentração (min)</div>
+<h4>Tempo de Concentração - Kirpich</h4>
+<div class="equation">tc = 57 × (L^3 / H)^0,385</div>
+<div class="description">tc = Tempo de concentração (min) | L = Comprimento do talvegue (km) | H =
+                    Desnível (m)</div>
+</div>
+<div class="equation-card">
+<h3>🕳️ CÁLCULO DE CANAIS - Fórmula de Manning</h3>
+<div class="equation">Q = (A × R^(2/3) × √S) / n</div>
+<div class="description">Q = Vazão (m³/s) | A = Área molhada (m²) | R = Raio hidráulico (m) | S =
+                    Declividade (m/m) | n = Manning</div>
+<h4>Seção Circular (parcialmente cheia)</h4>
+<div class="equation">θ = 2 × arccos(1 - 2y/D) | A = (D²/8) × (θ - sen θ) | P = (D/2) × θ</div>
+<h4>Seção Retangular</h4>
+<div class="equation">A = b × y | P = b + 2y | R = (b × y) / (b + 2y)</div>
+<h4>Seção Triangular</h4>
+<div class="equation">A = Z × y² | P = 2y × √(1 + Z²) | R = (Z × y) / (2 × √(1 + Z²))</div>
+<h4>Seção Trapezoidal</h4>
+<div class="equation">A = (b + Z × y) × y | P = b + 2y × √(1 + Z²) | R = A / P</div>
+</div>
+<div class="equation-card">
+<h3>🏭 CÁLCULO DE BUEIROS</h3>
+<div class="equation">Q = (A × R^(2/3) × √S) / n</div>
+<div class="description">Mesma fórmula de Manning aplicada para bueiros circulares e celulares.<br/>Para
+                    bueiros múltiplos: Q_total = Q_unitária × N × FatorRedução</div>
+</div>
+<!-- TABELA 5 - FÓRMULAS BUEIROS TUBULARES -->
+<div class="equation-card">
+<h3>📋 TABELA DE REFERÊNCIA 4 - DNIT: Fórmulas para Bueiros Tubulares (Canal)</h3>
+<div class="table-container">
+<table class="dnit-table">
+<thead>
+<tr>
+<th>Bueiro</th>
+<th>Vazão Crítica (m³/s)</th>
+<th>Velocidade Crítica (m/s)</th>
+<th>Declividade Crítica (%)</th>
+<th>Área Molhada Crítica (m²)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="color:var(--yellow)">Simples</td>
+<td>Q₁ = 1,533 × D²·⁵</td>
+<td>Vc = 2,56√D</td>
+<td>Ic = 0,3282/∛D</td>
+<td>A = [(θc - sen θc)/8] × D²</td>
+</tr>
+<tr>
+<td style="color:var(--yellow)">Duplo</td>
+<td>Q₂ = 2 × 0,95 × 1,533 × D²·⁵</td>
+<td>Vc = 2,56√D</td>
+<td>Ic = 0,3282/∛D</td>
+<td>A = 2 × [(θc - sen θc)/8] × D²</td>
+</tr>
+<tr>
+<td style="color:var(--yellow)">Triplo</td>
+<td>Q₃ = 3 × 0,95 × 1,533 × D²·⁵</td>
+<td>Vc = 2,56√D</td>
+<td>Ic = 0,3282/∛D</td>
+<td>A = 3 × [(θc - sen θc)/8] × D²</td>
+</tr>
+<tr>
+<td style="color:var(--yellow)">Quadruplo</td>
+<td>Q₄ = 4 × 0,95 × 1,533 × D²·⁵</td>
+<td>Vc = 2,56√D</td>
+<td>Ic = 0,3282/∛D</td>
+<td>A = 4 × [(θc - sen θc)/8] × D²</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="description">Observação: Coeficiente de redução para bueiros múltiplos: 0,95 | Tirante
+                    crítico: dC = 0,716 × D | n = 0,013 (concreto)</div>
+</div>
+<!-- TABELA 7 - FÓRMULAS BUEIROS CELULARES -->
+<div class="equation-card">
+<h3>📋 TABELA DE REFERÊNCIA 5 - DNIT: Fórmulas para Bueiros Celulares (Canal)</h3>
+<div class="table-container">
+<table class="dnit-table">
+<thead>
+<tr>
+<th>Bueiro</th>
+<th>Vazão Crítica (m³/s)</th>
+<th>Velocidade Crítica (m/s)</th>
+<th>Declividade Crítica (%)</th>
+<th>Área Molhada Crítica (m²)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="color:var(--yellow)">Simples</td>
+<td>Q₁ = 1,705 × B × H¹·⁵</td>
+<td>Vc = 2,55√H</td>
+<td>Ic = [0,0260/∛H] × (3 + 4H/B)^{4/3}</td>
+<td>A = B × (2/3) × H</td>
+</tr>
+<tr>
+<td style="color:var(--yellow)">Duplo</td>
+<td>Q₂ = 2 × 0,95 × 1,705 × B × H¹·⁵</td>
+<td>Vc = 2,55√H</td>
+<td>Ic = [0,0260/∛H] × (3 + 4H/B)^{4/3}</td>
+<td>A = B × (4/3) × H</td>
+</tr>
+<tr>
+<td style="color:var(--yellow)">Triplo</td>
+<td>Q₃ = 3 × 0,95 × 1,705 × B × H¹·⁵</td>
+<td>Vc = 2,55√H</td>
+<td>Ic = [0,0260/∛H] × (3 + 4H/B)^{4/3}</td>
+<td>A = 2 × B × H</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="description">Observação: Bueiros celulares de concreto (n = 0,010) | Tirante crítico: dC =
+                    2/3 × H | Coeficiente de redução: 0,95</div>
+</div>
+<!-- TABELA COMPLETA DE MANNING -->
+<div class="equation-card">
+<h3>📋 Tabela de referência 6 - Coeficientes de Manning (n) </h3>
+<div class="description">Valores de rugosidade para diferentes materiais e condições de escoamento. *
+                    indica valores aconselhados para projetos.</div>
+<div class="table-container" style="max-height: 500px;">
+<table class="dnit-table" style="font-size: 0.7rem;">
+<thead>
+<tr>
+<th>Natureza das Paredes</th>
+<th>Muito Boas</th>
+<th>Boas</th>
+<th>Regulares</th>
+<th>Más</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tubos de ferro fundido sem revestimento</td>
+<td>0,012</td>
+<td>0,013</td>
+<td>0,014</td>
+<td>0,015</td>
+</tr>
+<tr>
+<td>Idem, com revestimento de alcatrão</td>
+<td>0,011</td>
+<td>0,012*</td>
+<td>0,013*</td>
+<td>---</td>
+</tr>
+<tr>
+<td>Tubos de ferro galvanizado</td>
+<td>0,013</td>
+<td>0,014</td>
+<td>0,015</td>
+<td>0,017</td>
+</tr>
+<tr>
+<td>Tubos de bronze ou de vidro</td>
+<td>0,009</td>
+<td>0,010</td>
+<td>0,011</td>
+<td>0,013</td>
+</tr>
+<tr>
+<td>Condutos de barro vitrificado, de esgotos</td>
+<td>0,011</td>
+<td>0,013*</td>
+<td>0,015</td>
+<td>0,017</td>
+</tr>
+<tr>
+<td>Condutos de barro, de drenagem</td>
+<td>0,011</td>
+<td>0,012*</td>
+<td>0,014*</td>
+<td>0,017</td>
+</tr>
+<tr>
+<td>Alvenaria de tijolos com argamassa de cimento: condutos de esgoto</td>
+<td>0,012</td>
+<td>0,013</td>
+<td>0,015*</td>
+<td>0,017</td>
+</tr>
+<tr>
+<td>Superfícies de cimento alisado</td>
+<td>0,010</td>
+<td>0,011</td>
+<td>0,012</td>
+<td>0,013</td>
+</tr>
+<tr>
+<td>Superfícies de argamassa de cimento</td>
+<td>0,011</td>
+<td>0,012</td>
+<td>0,013*</td>
+<td>0,015</td>
+</tr>
+<tr>
+<td>Tubos de concreto</td>
+<td>0,012</td>
+<td>0,013</td>
+<td>0,015</td>
+<td>0,016</td>
+</tr>
+<tr>
+<td>Condutos e ácidas de madeira</td>
+<td>0,010</td>
+<td>0,011</td>
+<td>0,012</td>
+<td>0,013</td>
+</tr>
+<tr>
+<td>Calhas de prancha de madeira aplainada</td>
+<td>0,010</td>
+<td>0,012*</td>
+<td>0,013</td>
+<td>0,014</td>
+</tr>
+<tr>
+<td>Idem, não aplainada</td>
+<td>0,011</td>
+<td>0,013*</td>
+<td>0,014</td>
+<td>0,015</td>
+</tr>
+<tr>
+<td>Idem, com pranchões</td>
+<td>0,012</td>
+<td>0,015*</td>
+<td>0,016</td>
+<td>---</td>
+</tr>
+<tr>
+<td>Canais com revestimento de concreto</td>
+<td>0,012</td>
+<td>0,014*</td>
+<td>0,016</td>
+<td>0,018</td>
+</tr>
+<tr>
+<td>Alvenaria de pedra argamassa</td>
+<td>0,017</td>
+<td>0,020</td>
+<td>0,025</td>
+<td>0,030</td>
+</tr>
+<tr>
+<td>Alvenaria de pedra seca</td>
+<td>0,025</td>
+<td>0,033</td>
+<td>0,035</td>
+<td>0,037</td>
+</tr>
+<tr>
+<td>Alvenaria de pedra aparelhada</td>
+<td>0,013</td>
+<td>0,014</td>
+<td>0,015</td>
+<td>0,017</td>
+</tr>
+<tr>
+<td>Calhas metálicas lisas (semicirculares)</td>
+<td>0,011</td>
+<td>0,012</td>
+<td>0,013</td>
+<td>0,015</td>
+</tr>
+<tr>
+<td>Idem, corrugadas</td>
+<td>0,023</td>
+<td>0,025</td>
+<td>0,028</td>
+<td>0,030</td>
+</tr>
+<tr>
+<td>Canais de terra, retilíneos e uniformes</td>
+<td>0,017</td>
+<td>0,020</td>
+<td>0,023</td>
+<td>0,025</td>
+</tr>
+<tr>
+<td>Canais abertos em rocha, lisos e uniformes</td>
+<td>0,025</td>
+<td>0,030</td>
+<td>0,033*</td>
+<td>0,035</td>
+</tr>
+<tr>
+<td>Canais abertos em rocha, irregulares, ou de paredes de pedra irregulares e
+                                    mal-arrumadas</td>
+<td>0,035</td>
+<td>0,040</td>
+<td>0,045</td>
+<td>---</td>
+</tr>
+<tr>
+<td>Canais dragados</td>
+<td>0,025</td>
+<td>0,028</td>
+<td>0,030</td>
+<td>0,033</td>
+</tr>
+<tr>
+<td>Canais curvilíneos e lamosos</td>
+<td>0,023</td>
+<td>0,025*</td>
+<td>0,028</td>
+<td>0,030</td>
+</tr>
+<tr>
+<td>Canais com leito pedregoso e vegetação aos taludes</td>
+<td>0,025</td>
+<td>0,030</td>
+<td>0,035*</td>
+<td>0,040</td>
+</tr>
+<tr>
+<td>Canais com fundo de terra e taludes empedrados</td>
+<td>0,028</td>
+<td>0,030</td>
+<td>0,033</td>
+<td>0,035</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-container" style="margin-top: 1rem;">
+<table class="dnit-table" style="font-size: 0.7rem;">
+<thead>
+<tr>
+<th>ARROIOS E RIOS</th>
+<th>Muito Boas</th>
+<th>Boas</th>
+<th>Regulares</th>
+<th>Más</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Limpos, retilíneos e uniformes</td>
+<td>0,025</td>
+<td>0,028</td>
+<td>0,030</td>
+<td>0,033</td>
+</tr>
+<tr>
+<td>Como em 1, porém com vegetação e pedras</td>
+<td>0,030</td>
+<td>0,033</td>
+<td>0,035</td>
+<td>0,040</td>
+</tr>
+<tr>
+<td>Com meandros, bancos e poços pouco profundos, limpos</td>
+<td>0,035</td>
+<td>0,040</td>
+<td>0,045</td>
+<td>0,050</td>
+</tr>
+<tr>
+<td>Como em 3, águas baixas, declividade fraca</td>
+<td>0,040</td>
+<td>0,045</td>
+<td>0,050</td>
+<td>0,055</td>
+</tr>
+<tr>
+<td>Como em 3, com vegetação e pedras</td>
+<td>0,033</td>
+<td>0,035</td>
+<td>0,040</td>
+<td>0,045</td>
+</tr>
+<tr>
+<td>Como em 4, com pedras</td>
+<td>0,045</td>
+<td>0,050</td>
+<td>0,055</td>
+<td>0,060</td>
+</tr>
+<tr>
+<td>Com margens espraiadas, pouca vegetação</td>
+<td>0,050</td>
+<td>0,060</td>
+<td>0,070</td>
+<td>0,080</td>
+</tr>
+<tr>
+<td>Com margens espraiadas, muita vegetação</td>
+<td>0,075</td>
+<td>0,100</td>
+<td>0,125</td>
+<td>0,150</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="description">* Valores aconselhados para projetos.</div>
+</div>
+<div class="equation-card">
+<h3>📋 Coeficientes de Runoff (C)</h3>
+<div class="description">Consulte a tabela na página de Cálculos Hidrológicos. Valores típicos: Rural
+                    (0,05-0,35) | Residencial (0,30-0,75) | Comercial (0,50-0,95) | Industrial (0,50-0,90) | Pavimentos
+                    (0,70-0,95)</div>
+</div>
+</div>
+</div>
+<script defer="" src="script.js"></script>
+
+
+<footer class="module-footer">
+<img alt="Rio Preto Ambiental e Construções" src="assets/logo-rio-preto.png"/>
+<span>Ferramenta auxiliar para estudos e pré-dimensionamentos de engenharia.</span>
+</footer></body>
+</html>
