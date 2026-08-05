@@ -1,0 +1,16 @@
+VISUALIZADOR 360° — RIO PRETO CONSTRUÇÕES
+
+COMO ABRIR
+1. Execute ABRIR_VISUALIZADOR.bat ou abra index.html no navegador.
+2. O módulo inicia completamente vazio, sem nenhuma foto pré-carregada.
+3. Use o botão “Fazer upload” no painel lateral, acima de “Limpar sessão”.
+4. Escolha Horizontal ou Vertical, ajuste a posição da imagem e clique em “Tirar print e salvar”.
+
+ALTERAÇÕES DESTA VERSÃO
+- Removida a imagem panorâmica pré-carregada.
+- Removido o arquivo interno da imagem de exemplo.
+- O módulo agora abre limpo, mostrando somente a área para selecionar uma imagem.
+- Mantidos upload, galeria da sessão, visualização 360°, zoom, giro automático, formatos, tela cheia e salvamento do print.
+
+OBSERVAÇÃO
+As imagens permanecem somente na sessão atual do navegador e não são enviadas para servidor.
