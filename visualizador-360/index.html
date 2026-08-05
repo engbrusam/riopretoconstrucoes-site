@@ -6,12 +6,13 @@
   <meta name="theme-color" content="#073b2f">
   <title>Visualizador 360° | Rio Preto Construções</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../shared/logo-voltar.css">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <img src="assets/logo-rio-preto-branca.png" alt="Rio Preto Construções">
+        <img src="assets/logo-rio-preto-branca.png" alt="Voltar para a página anterior" role="button" tabindex="0" data-confirmar-volta data-destino-volta="../" aria-haspopup="dialog">
       </div>
       <div class="title-block">
         <strong>Visualizador de Imagens 360°</strong>
@@ -132,5 +133,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
+  <script src="../shared/logo-voltar.js"></script>
 </body>
 </html>

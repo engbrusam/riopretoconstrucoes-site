@@ -7,11 +7,12 @@
   <title>Planejador de Voo | Rio Preto Construções</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../shared/logo-voltar.css">
 </head>
 <body>
   <main class="app">
     <header class="topbar">
-      <a class="brand" href="https://www.riopretoconstrucoes.com.br/" aria-label="Rio Preto Construções">
+      <a class="brand" href="../" data-confirmar-volta data-destino-volta="../" aria-haspopup="dialog" aria-label="Voltar para a página anterior">
         <img src="assets/logo-rio-preto-branca.png" alt="Rio Preto Ambiental e Construções">
       </a>
       <div class="title-block"><strong>Planejador de Voo</strong><span>Poligonal e exportação DJI</span></div>
@@ -102,5 +103,6 @@
   <script src="vendor/jszip/jszip.min.js"></script>
   <script src="flight-planner.js"></script>
   <script src="app.js"></script>
+  <script src="../shared/logo-voltar.js"></script>
 </body>
 </html>
